@@ -189,13 +189,21 @@ namespace cudasw4{
 
     __inline__
     std::vector<SmithWatermanKernelConfig> getOptimalKernelConfigs_SW(int deviceId){
+#if defined(USE_HIP)
+        // ROCm devices report compute capability 9.0 (gfx90a), which would
+        // otherwise select the Hopper DPX short2 path. Use the conservative
+        // T4-class float path with smaller tiles that keeps dynamic shared
+        // memory within the 64 KiB per-block ceiling of current AMD GPUs.
+        (void)deviceId;
+        return getOptimalKernelConfigs_SW_sm75();
+#else
         int ccMajor = 0;
         int ccMinor = 0;
         cudaDeviceGetAttribute(&ccMajor, cudaDevAttrComputeCapabilityMajor, deviceId);
         cudaDeviceGetAttribute(&ccMinor, cudaDevAttrComputeCapabilityMinor, deviceId);
 
         std::vector<SmithWatermanKernelConfig> configs;
-        
+
         if(ccMajor == 7 && ccMinor == 5){
             configs = getOptimalKernelConfigs_SW_sm75();
         }else if(ccMajor == 8 && ccMinor == 0){
@@ -209,6 +217,7 @@ namespace cudasw4{
         }
 
         return configs;
+#endif
     }
 
 

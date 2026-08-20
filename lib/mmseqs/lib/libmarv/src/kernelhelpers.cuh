@@ -22,7 +22,7 @@ namespace cudasw4{
     template<class T, std::enable_if_t<(sizeof(T) <= 4), bool> = true>
     __device__
     T warp_max_reduce_broadcast(unsigned int mask, T val){
-        #if __CUDA_ARCH__ >= 800
+        #if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800
             return __reduce_max_sync(mask, val);
         #else
             for (int offset = 16; offset > 0; offset /= 2){

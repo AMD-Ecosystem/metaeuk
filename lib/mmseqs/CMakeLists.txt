@@ -19,6 +19,7 @@ set(HAVE_S390X 0 CACHE BOOL "Have s390x architecture")
 set(NATIVE_ARCH 1 CACHE BOOL "Assume native architecture for SIMD. Use one of the HAVE_* options or set CMAKE_CXX_FLAGS to the appropriate flags if you disable this.")
 set(USE_SYSTEM_ZSTD 0 CACHE BOOL "Use zstd provided by system instead of bundled version")
 set(ENABLE_CUDA 0 CACHE BOOL "Enable CUDA")
+set(USE_HIP 0 CACHE BOOL "Enable HIP/ROCm")
 set(FORCE_STATIC_DEPS 0 CACHE BOOL "Force static linking of deps")
 
 if(FORCE_STATIC_DEPS)
@@ -247,7 +248,7 @@ if (NOT DISABLE_IPS4O)
 endif ()
 
 # libmarv
-if (ENABLE_CUDA)
+if (ENABLE_CUDA OR USE_HIP)
     set(LIBRARY_ONLY 1 CACHE INTERNAL "" FORCE)
     include_directories(lib/libmarv/src)
     add_subdirectory(lib/libmarv/src EXCLUDE_FROM_ALL)
